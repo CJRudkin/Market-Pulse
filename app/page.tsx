@@ -5,7 +5,8 @@ async function Stories() {
   const { data: stories, error } = await supabase
     .from('stories')
     .select('*')
-    .order('impact_score', { ascending: false })
+    .order('impact_score', { ascending: false, nullsFirst: false })
+    .order('published_at', { ascending: false })
     .limit(50)
 
   if (error) {
@@ -16,9 +17,21 @@ async function Stories() {
     <>
       {stories?.map((s) => (
         <article key={s.id} className="mb-3 rounded border p-4">
-          <div className="text-sm font-semibold">Impact: {s.impact_score}</div>
-          <h2 className="text-lg font-medium">{s.headline}</h2>
-          <p className="text-sm text-gray-500">{s.source}</p>
+          {s.impact_score != null && (
+            <div className="mb-1 text-sm font-semibold">Impact: {s.impact_score}</div>
+          )}
+          <h2 className="text-lg font-medium">
+            <a href={s.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+              {s.headline}
+            </a>
+          </h2>
+          <p className="text-sm text-gray-500">
+            {s.source}
+            {s.published_at ? ' · ' + new Date(s.published_at).toLocaleString('en-GB') : ''}
+          </p>
+          {s.tickers?.length > 0 && (
+            <p className="mt-1 text-xs text-gray-400">{s.tickers.join(', ')}</p>
+          )}
         </article>
       ))}
     </>
