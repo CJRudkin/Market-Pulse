@@ -1,4 +1,4 @@
-name: Ingest news
+name: Ingest and score news
 
 on:
   schedule:
@@ -6,11 +6,20 @@ on:
   workflow_dispatch:
 
 jobs:
-  ingest:
+  run:
     runs-on: ubuntu-latest
     steps:
-      - name: Call ingest endpoint
+      - name: Collect news
         run: |
           curl --fail --silent --show-error --max-time 60 \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
             "${{ secrets.SITE_URL }}/api/ingest-news"
+
+      - name: Score news
+        run: |
+          for i in 1 2 3; do
+            curl --fail --silent --show-error --max-time 90 \
+              -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+              "${{ secrets.SITE_URL }}/api/score-news"
+            echo
+          done

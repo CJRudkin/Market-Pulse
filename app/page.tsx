@@ -18,7 +18,10 @@ async function Stories() {
       {stories?.map((s) => (
         <article key={s.id} className="mb-3 rounded border p-4">
           {s.impact_score != null && (
-            <div className="mb-1 text-sm font-semibold">Impact: {s.impact_score}</div>
+            <div className="mb-1 text-sm font-semibold">
+              Impact: {s.impact_score}
+              {s.direction && s.direction !== 'unclear' ? ' · ' + s.direction : ''}
+            </div>
           )}
           <h2 className="text-lg font-medium">
             <a href={s.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
@@ -29,6 +32,7 @@ async function Stories() {
             {s.source}
             {s.published_at ? ' · ' + new Date(s.published_at).toLocaleString('en-GB') : ''}
           </p>
+          {s.impact_reason && <p className="mt-1 text-sm text-gray-400">{s.impact_reason}</p>}
           {s.tickers?.length > 0 && (
             <p className="mt-1 text-xs text-gray-400">{s.tickers.join(', ')}</p>
           )}
